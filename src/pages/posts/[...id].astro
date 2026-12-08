@@ -1,0 +1,125 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, postMeta } from '../../lib/posts';
+import type { Post } from '../../lib/posts';
+import { url, isoDate } from '../../lib/format';
+import { categoryColor } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { words, minutes } = postMeta(post);
+
+// 上/下一篇
+const all = await getPosts();
+const index = all.findIndex((p) => p.id === post.id);
+const newer = index > 0 ? all[index - 1] : null;
+const older = index >= 0 && index < all.length - 1 ? all[index + 1] : null;
+
+const color = categoryColor(post.data.category);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description || undefined}
+  type="article"
+  published={post.data.date}
+>
+  <article class="article">
+    <aside class="article__meta">
+      <dl>
+        <div>
+          <dt>发布</dt>
+          <dd>
+            <time datetime={isoDate(post.data.date)}>{isoDate(post.data.date)}</time>
+          </dd>
+        </div>
+        {
+          post.data.updated && (
+            <div>
+              <dt>更新</dt>
+              <dd>
+                <time datetime={isoDate(post.data.updated)}>
+                  {isoDate(post.data.updated)}
+                </time>
+              </dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>分类</dt>
+          <dd style={`color:var(--text-2)`}>
+            <span
+              class="post-row__dot"
+              style={`--dot-color:${color};display:inline-block;margin-right:6px`}
+              aria-hidden="true"
+            ></span>
+            {post.data.category}
+          </dd>
+        </div>
+        <div>
+          <dt>篇幅</dt>
+          <dd>{words} 字 · 约 {minutes} 分钟</dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="article__main">
+      <h1 class="article__title">{post.data.title}</h1>
+      {post.data.description && <p class="article__desc">{post.data.description}</p>}
+
+      <div class="article__rule"></div>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <div class="post-foot">
+        <ul class="post-foot__tags">
+          {
+            post.data.tags.map((tag) => (
+              <li>
+                <a class="tag" href={url(`/tags/${encodeURIComponent(tag)}/`)}>
+                  {tag}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="tag tag--plain" href={url('/')}>← 返回首页</a>
+      </div>
+    </div>
+  </article>
+
+  {
+    (newer || older) && (
+      <nav class="pager" aria-label="上一篇与下一篇">
+        {newer ? (
+          <a class="pager__item" href={url(`/posts/${newer.id}/`)}>
+            <span class="pager__label">较新</span>
+            <p class="pager__title">{newer.data.title}</p>
+          </a>
+        ) : (
+          <span />
+        )}
+        {older ? (
+          <a class="pager__item" href={url(`/posts/${older.id}/`)}>
+            <span class="pager__label">较早</span>
+            <p class="pager__title">{older.data.title}</p>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )
+  }
+</BaseLayout>

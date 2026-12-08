@@ -1,0 +1,54 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Overview from '../components/Overview.astro';
+import PostRow from '../components/PostRow.astro';
+import { getPosts } from '../lib/posts';
+import { url } from '../lib/format';
+
+const posts = await getPosts();
+
+// 首页自我介绍来自 src/content/pages/home.md
+const home = await getEntry('pages', 'home');
+const rendered = home ? await render(home) : null;
+const IntroBody = rendered?.Content;
+---
+
+<BaseLayout>
+  <section class="intro" aria-label="自我介绍">
+    <div class="intro__aside">
+      <span class="eyebrow">自我介绍</span>
+    </div>
+
+    <div class="intro__body">
+      {home?.data.lead && <p class="intro__lead">{home.data.lead}</p>}
+      {IntroBody && (
+        <div class="intro__text">
+          <IntroBody />
+        </div>
+      )}
+      <a class="intro__more" href={url('/about/')}>
+        关于我
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <Overview posts={posts} />
+
+  <section aria-label="文章列表">
+    {
+      posts.length > 0 ? (
+        <ul class="post-list">
+          {posts.map((post) => (
+            <PostRow post={post} />
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">
+          还没有文章。把第一篇 Markdown 放进 <code>src/content/posts/</code> 就会出现在这里。
+        </p>
+      )
+    }
+  </section>
+</BaseLayout>

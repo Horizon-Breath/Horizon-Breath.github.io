@@ -1,0 +1,22 @@
+---
+import { SITE } from '../lib/site';
+import { url } from '../lib/format';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <p>© {year} {SITE.author} · 保留所有权利</p>
+
+  <div class="site-footer__links">
+    <a href={url('/rss.xml')}>订阅</a>
+    {
+      SITE.social.map((item) => (
+        <a href={item.href} rel="me noopener" target="_blank">
+          {item.label}
+        </a>
+      ))
+    }
+    <a href={url('/tags/')}>标签</a>
+  </div>
+</footer>

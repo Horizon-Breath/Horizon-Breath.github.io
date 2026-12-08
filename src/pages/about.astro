@@ -1,0 +1,59 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+import { url } from '../lib/format';
+import { getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+const years = new Set(posts.map((p) => p.data.date.getUTCFullYear()));
+
+// 关于页正文来自 src/content/pages/about.md
+const about = await getEntry('pages', 'about');
+const rendered = about ? await render(about) : null;
+const AboutBody = rendered?.Content;
+---
+
+<BaseLayout title="关于" description={`关于 ${SITE.title}`}>
+  <div class="page-head">
+    <h1>关于</h1>
+    <p>{SITE.subtitle}</p>
+  </div>
+
+  <div class="article">
+    <aside class="article__meta">
+      <dl>
+        <div>
+          <dt>站长</dt>
+          <dd>{SITE.author}</dd>
+        </div>
+        <div>
+          <dt>写作</dt>
+          <dd>{posts.length} 篇</dd>
+        </div>
+        <div>
+          <dt>起始</dt>
+          <dd>{Math.min(...years, SITE.startYear)} 年</dd>
+        </div>
+        {
+          SITE.email && (
+            <div>
+              <dt>邮箱</dt>
+              <dd>
+                <a href={`mailto:${SITE.email}`} style="color:var(--text)">
+                  {SITE.email}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </aside>
+
+    <div class="article__main">
+      <div class="prose">
+        {AboutBody ? <AboutBody /> : <p>关于页还没写内容。</p>}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

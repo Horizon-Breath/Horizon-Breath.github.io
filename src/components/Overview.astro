@@ -1,0 +1,90 @@
+---
+import { categoryColor } from '../lib/site';
+import { yearMonth, compactNumber } from '../lib/format';
+import type { Post } from '../lib/posts';
+import { buildStats } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+const stats = buildStats(posts);
+const total = Math.max(stats.count, 1);
+const lastDate = stats.lastDate ?? new Date();
+const firstDate = stats.firstDate ?? lastDate;
+---
+
+<section class="overview" aria-label="写作概览">
+  <div class="overview__aside">
+    <span class="eyebrow">写作概览</span>
+    <p class="overview__range">
+      {yearMonth(firstDate)} — {yearMonth(lastDate)}
+    </p>
+    <p class="overview__updated">更新于 {lastDate.toISOString().slice(0, 10)}</p>
+  </div>
+
+  <div class="overview__main">
+    <dl class="stats">
+      <div class="stat">
+        <dt class="stat__label">文章</dt>
+        <dd class="stat__value">
+          {stats.count}<span class="stat__unit">篇</span>
+        </dd>
+      </div>
+      <div class="stat">
+        <dt class="stat__label">总字数</dt>
+        <dd class="stat__value">
+          {compactNumber(stats.words)}<span class="stat__unit">字</span>
+        </dd>
+      </div>
+      <div class="stat">
+        <dt class="stat__label">预计阅读</dt>
+        <dd class="stat__value">
+          {stats.minutes}<span class="stat__unit">分钟</span>
+        </dd>
+      </div>
+      <div class="stat">
+        <dt class="stat__label">标签</dt>
+        <dd class="stat__value">
+          {stats.tagCount}<span class="stat__unit">个</span>
+        </dd>
+      </div>
+    </dl>
+
+    {
+      stats.categories.length > 0 && (
+        <div class="distribution">
+          <div
+            class="distribution__bar"
+            role="img"
+            aria-label={stats.categories
+              .map((c) => `${c.name} ${c.count} 篇`)
+              .join('，')}
+          >
+            {stats.categories.map((cat) => (
+              <span
+                class="distribution__seg"
+                style={`width:${(cat.count / total) * 100}%;--seg-color:${categoryColor(cat.name)}`}
+              />
+            ))}
+          </div>
+
+          <ul class="legend">
+            {stats.categories.map((cat) => (
+              <li>
+                <span
+                  class="legend__dot"
+                  style={`--seg-color:${categoryColor(cat.name)}`}
+                  aria-hidden="true"
+                />
+                {cat.name}
+                <span class="legend__count">{cat.count}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,69 @@
+---
+import { categoryColor } from '../lib/site';
+import { url, isoDate } from '../lib/format';
+import type { Post } from '../lib/posts';
+import { postMeta } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { minutes } = postMeta(post);
+const href = url(`/posts/${post.id}/`);
+const color = categoryColor(post.data.category);
+---
+
+<li class="post-row">
+  <div class="post-row__meta">
+    <time class="post-row__date" datetime={isoDate(post.data.date)}>
+      {isoDate(post.data.date)}
+    </time>
+    <div class="post-row__cat">
+      <span
+        class="post-row__dot"
+        style={`--dot-color:${color}`}
+        aria-hidden="true"
+      ></span>
+      <span>{post.data.category} · {minutes} 分钟</span>
+    </div>
+  </div>
+
+  <div class="post-row__body">
+    <h2 class="post-row__title">
+      <a href={href}>{post.data.title}</a>
+    </h2>
+
+    {post.data.description && <p class="post-row__desc">{post.data.description}</p>}
+
+    {
+      post.data.tags.length > 0 && (
+        <ul class="tag-list">
+          {post.data.tags.map((tag) => (
+            <li>
+              <a class="tag" href={url(`/tags/${encodeURIComponent(tag)}/`)}>
+                {tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
+  <a href={href} class="post-row__arrow" aria-label={`阅读：${post.data.title}`}>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7M9 7h8v8" />
+    </svg>
+  </a>
+</li>
